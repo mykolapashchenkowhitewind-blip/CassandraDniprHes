@@ -9,6 +9,8 @@ import com.dniprohes.model.ArchiveByStation
 import com.dniprohes.model.ArchiveBySeason
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 /**
  * Repository for working with Cassandra database
@@ -26,7 +28,7 @@ class HydropowerRepository(private val session: CqlSession) {
             data.stationId,
             data.date,
             data.aggregateId,
-            data.timestamp,
+            data.timestamp.toEpochMillis(), // Convert LocalDateTime to epoch millis
             data.waterLevel,
             data.flowRate,
             data.pressure,
@@ -50,7 +52,7 @@ class HydropowerRepository(private val session: CqlSession) {
                 row.getString("station_id") ?: "",
                 row.getLocalDate("date") ?: LocalDate.now(),
                 row.getInt("aggregate_id"),
-                row.getInstant("timestamp")?.let { LocalDateTime.ofInstant(it, java.time.ZoneId.systemDefault()) } ?: LocalDateTime.now(),
+                row.getLong("timestamp").toLocalDateTime(), // Convert epoch millis to LocalDateTime
                 row.getFloat("water_level"),
                 row.getFloat("flow_rate"),
                 row.getFloat("pressure"),
@@ -77,7 +79,7 @@ class HydropowerRepository(private val session: CqlSession) {
                 row.getString("station_id") ?: "",
                 row.getLocalDate("date") ?: LocalDate.now(),
                 row.getInt("aggregate_id"),
-                row.getInstant("timestamp")?.let { LocalDateTime.ofInstant(it, java.time.ZoneId.systemDefault()) } ?: LocalDateTime.now(),
+                row.getLong("timestamp").toLocalDateTime(), // Convert epoch millis to LocalDateTime
                 row.getFloat("water_level"),
                 row.getFloat("flow_rate"),
                 row.getFloat("pressure"),
@@ -97,7 +99,7 @@ class HydropowerRepository(private val session: CqlSession) {
             query,
             data.reservoirId,
             data.date,
-            data.timestamp,
+            data.timestamp.toEpochMillis(), // Convert LocalDateTime to epoch millis
             data.level,
             data.inflow,
             data.waterTemp
@@ -180,5 +182,19 @@ class HydropowerRepository(private val session: CqlSession) {
         val query = "SELECT AVG(power) FROM aggregates_operational WHERE station_id = ? AND date = ? AND aggregate_id = ?"
         val resultSet = session.execute(SimpleStatement.newInstance(query, stationId, date, aggregateId))
         return resultSet.one()?.getFloat(0) ?: 0.0f
+    }
+    
+    /**
+     * Extension function to convert LocalDateTime to epoch milliseconds
+     */
+    private fun LocalDateTime.toEpochMillis(): Long {
+        return this.toInstant(ZoneOffset.UTC).toEpochMilli()
+    }
+    
+    /**
+     * Extension function to convert epoch milliseconds to LocalDateTime
+     */
+    private fun Long.toLocalDateTime(): LocalDateTime {
+        return LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(this), ZoneId.systemDefault())
     }
 }
