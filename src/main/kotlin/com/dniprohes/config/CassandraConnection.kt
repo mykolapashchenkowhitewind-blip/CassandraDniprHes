@@ -49,8 +49,26 @@ class CassandraConnection {
                     .withKeyspace("dniprohes")
                     .build()
                 
-                // We won't manually register codecs as they should be automatically registered
-                // or we could add a custom codec registry if needed in a future implementation
+                // We'll register the codecs that are needed for this application
+                try {
+                    val registry = session!!.context.codecRegistry
+                    
+                    // Only register the basic codecs that are available in TypeCodecs
+                    // This should include support for most standard Java types
+                    if (registry is MutableCodecRegistry) {
+                        try {
+                            registry.register(TypeCodecs.TIMESTAMP)
+                            registry.register(TypeCodecs.DATE)
+                            registry.register(TypeCodecs.TIME)
+                            // Other standard codecs should be automatically registered
+                            println("Standard codecs registered successfully")
+                        } catch (e: Exception) {
+                            println("Warning: Could not register standard codecs: ${e.message}")
+                        }
+                    }
+                } catch (e: Exception) {
+                    println("Warning: Error registering codecs: ${e.message}")
+                }
                 
             } catch (e: Exception) {
                 println("Error initializing keyspace: ${e.message}")
