@@ -5,6 +5,7 @@ import com.dniprohes.repository.HydropowerRepository
 import com.dniprohes.service.DataGenerator
 import com.dniprohes.service.DataAnalyzer
 import com.dniprohes.util.SchemaInitializer
+import com.dniprohes.util.SchemaReset
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -22,9 +23,11 @@ fun main() {
         
         println("Successfully connected to Cassandra")
         
-        // Initializing database schema
-        val schemaInitializer = SchemaInitializer()
-        schemaInitializer.initializeSchema(session)
+        // Reset schema (drop and recreate tables) to ensure our schema changes take effect
+        println("Resetting database schema...")
+        val schemaReset = SchemaReset()
+        schemaReset.resetSchema(session)
+        println("Schema reset completed")
         
         // Creating repository, data generator and analyzer
         val repository = HydropowerRepository(session)
