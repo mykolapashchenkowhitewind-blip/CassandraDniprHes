@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  cassandra:
+    image: cassandra:4.1.3
+    container_name: cassandra-dniprohes
+    ports:
+      - "9042:9042"  # CQL native protocol port
+    environment:
+      - CASSANDRA_CLUSTER_NAME=DniproHesCluster
+      - CASSANDRA_DC=datacenter1
+      - CASSANDRA_ENDPOINT_SNITCH=SimpleSnitch
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+      - ./src/main/resources/schema.cql:/schema.cql  # Mount the schema.cql file
+    healthcheck:
+      test: ["CMD", "cqlsh", "-e", "describe keyspaces"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+    restart: always
+
+  # Initialize the Cassandra database with our schema
+  cassandra-init:
+    image: cassandra:4.1.3
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    volumes:
+      - ./src/main/resources/schema.cql:/schema.cql
+    command: /bin/bash -c "echo Loading the schema && cqlsh cassandra -f /schema.cql"
+    restart: on-failure
+
+volumes:
+  cassandra_data:
+    driver: local
