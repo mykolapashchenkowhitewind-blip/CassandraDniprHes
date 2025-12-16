@@ -4,85 +4,85 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
- * u041eu043fu0435u0440u0430u0442u0438u0432u043du0456 u043fu0430u0440u0430u043cu0435u0442u0440u0438 u0433u0456u0434u0440u043eu0430u0433u0440u0435u0433u0430u0442u0456u0432
+ * Operational parameters of hydroaggregates
  */
 data class AggregateOperational(
     val stationId: String,
     val date: LocalDate,
     val aggregateId: Int,
     val timestamp: LocalDateTime,
-    val waterLevel: Float, // u0440u0456u0432u0435u043du044c u0432u043eu0434u0438 (u043c)
-    val flowRate: Float,   // u043fu043eu0442u0456u043a (u043cu00b3/u0441)
-    val pressure: Float,   // u043du0430u043fu0456u0440 (u043c)
-    val power: Float       // u043fu043eu0442u0443u0436u043du0456u0441u0442u044c (u041cu0412u0442)
+    val waterLevel: Float, // water level (m)
+    val flowRate: Float,   // flow rate (m³/s)
+    val pressure: Float,   // pressure (m)
+    val power: Float       // power (MW)
 )
 
 /**
- * u0414u0430u043du0456 u0432u043eu0434u043eu0441u0445u043eu0432u0438u0449u0430
+ * Reservoir data
  */
 data class ReservoirData(
     val reservoirId: String,
     val date: LocalDate,
     val timestamp: LocalDateTime,
-    val level: Float,      // u0440u0456u0432u0435u043du044c u0432u043eu0434u0438 u0443 u0432u043eu0434u043eu0441u0445u043eu0432u0438u0449u0456 (u043c)
-    val inflow: Float,     // u043fu0440u0438u0442u0456u043a (u043cu00b3/u0441)
-    val waterTemp: Float   // u0442u0435u043cu043fu0435u0440u0430u0442u0443u0440u0430 u0432u043eu0434u0438 (u00b0C)
+    val level: Float,      // water level in the reservoir (m)
+    val inflow: Float,     // inflow (m³/s)
+    val waterTemp: Float   // water temperature (°C)
 )
 
 /**
- * u0414u0435u043du043du0456 u0437u0432u0435u0434u0435u043du043du044f u043fu043e u0441u0442u0430u043du0446u0456u044fu0445
+ * Daily station reports
  */
 data class DailyStationReport(
     val stationId: String,
     val date: LocalDate,
-    val avgPower: Float,       // u0441u0435u0440u0435u0434u043du044f u043fu043eu0442u0443u0436u043du0456u0441u0442u044c u0437u0430 u0434u0435u043du044c (u041cu0412u0442)
-    val totalProduction: Float, // u0437u0430u0433u0430u043bu044cu043du0435 u0432u0438u0440u043eu0431u043du0438u0446u0442u0432u043e u0437u0430 u0434u0435u043du044c (u041cu0412u0442*u0433)
-    val maxPower: Float,       // u043cu0430u043au0441u0438u043cu0430u043bu044cu043du0430 u043fu043eu0442u0443u0436u043du0456u0441u0442u044c u0437u0430 u0434u0435u043du044c (u041cu0412u0442)
-    val minPower: Float,       // u043cu0456u043du0456u043cu0430u043bu044cu043du0430 u043fu043eu0442u0443u0436u043du0456u0441u0442u044c u0437u0430 u0434u0435u043du044c (u041cu0412u0442)
-    val maxWaterLevel: Float,   // u043cu0430u043au0441u0438u043cu0430u043bu044cu043du0438u0439 u0440u0456u0432u0435u043du044c u0432u043eu0434u0438 u0437u0430 u0434u0435u043du044c (u043c)
-    val minWaterLevel: Float    // u043cu0456u043du0456u043cu0430u043bu044cu043du0438u0439 u0440u0456u0432u0435u043du044c u0432u043eu0434u0438 u0437u0430 u0434u0435u043du044c (u043c)
+    val avgPower: Float,       // average power for the day (MW)
+    val totalProduction: Float, // total production for the day (MWh)
+    val maxPower: Float,       // maximum power for the day (MW)
+    val minPower: Float,       // minimum power for the day (MW)
+    val maxWaterLevel: Float,   // maximum water level for the day (m)
+    val minWaterLevel: Float    // minimum water level for the day (m)
 )
 
 /**
- * u0410u0440u0445u0456u0432u043du0456 u0430u043du0430u043bu0456u0442u0438u0447u043du0456 u043fu043eu043au0430u0437u043du0438u043au0438 u0437u0430 u0441u0442u0430u043du0446u0456u0454u044e
+ * Archive analytical indicators by station
  */
 data class ArchiveByStation(
     val stationId: String,
     val year: Int,
-    val season: String,           // u0421u0435u0437u043eu043d (u0432u0435u0441u043du0430, u043bu0456u0442u043e, u043eu0441u0456u043du044c, u0437u0438u043cu0430)
-    val totalProduction: Float,    // u0437u0430u0433u0430u043bu044cu043du0435 u0432u0438u0440u043eu0431u043du0438u0446u0442u0432u043e u0437u0430 u0441u0435u0437u043eu043d (u041cu0412u0442*u0433)
-    val avgPower: Float,          // u0441u0435u0440u0435u0434u043du044f u043fu043eu0442u0443u0436u043du0456u0441u0442u044c u0437u0430 u0441u0435u0437u043eu043d (u041cu0412u0442)
-    val efficiency: Float          // u0435u0444u0435u043au0442u0438u0432u043du0456u0441u0442u044c (%)
+    val season: String,           // Season (spring, summer, autumn, winter)
+    val totalProduction: Float,    // total production for the season (MWh)
+    val avgPower: Float,          // average power for the season (MW)
+    val efficiency: Float          // efficiency (%)
 )
 
 /**
- * u0410u0440u0445u0456u0432u043du0456 u0430u043du0430u043bu0456u0442u0438u0447u043du0456 u043fu043eu043au0430u0437u043du0438u043au0438 u0437u0430 u0441u0435u0437u043eu043du043eu043c/u0440u043eu043au043eu043c
+ * Archive analytical indicators by season/year
  */
 data class ArchiveBySeason(
     val year: Int,
-    val season: String,           // u0421u0435u0437u043eu043d (u0432u0435u0441u043du0430, u043bu0456u0442u043e, u043eu0441u0456u043du044c, u0437u0438u043cu0430)
+    val season: String,           // Season (spring, summer, autumn, winter)
     val stationId: String,
-    val totalProduction: Float,    // u0437u0430u0433u0430u043bu044cu043du0435 u0432u0438u0440u043eu0431u043du0438u0446u0442u0432u043e u0437u0430 u0441u0435u0437u043eu043d (u041cu0412u0442*u0433)
-    val avgPower: Float,          // u0441u0435u0440u0435u0434u043du044f u043fu043eu0442u0443u0436u043du0456u0441u0442u044c u0437u0430 u0441u0435u0437u043eu043d (u041cu0412u0442)
-    val efficiency: Float          // u0435u0444u0435u043au0442u0438u0432u043du0456u0441u0442u044c (%)
+    val totalProduction: Float,    // total production for the season (MWh)
+    val avgPower: Float,          // average power for the season (MW)
+    val efficiency: Float          // efficiency (%)
 )
 
 /**
- * u0420u0435u0437u0443u043bu044cu0442u0430u0442 u0430u043du0430u043bu0456u0437u0443 u043fu043eu0442u0443u0436u043du043eu0441u0442u0456 u0437u0430 u0433u043eu0434u0438u043du0430u043cu0438
+ * Power analysis result by hours
  */
 data class PowerAnalysisResult(
-    val powerByHour: Map<Int, Float>,  // u041fu043eu0442u0443u0436u043du0456u0441u0442u044c u0437u0430 u0433u043eu0434u0438u043du0430u043cu0438
-    val minPower: Float,              // u041cu0456u043du0456u043cu0430u043bu044cu043du0430 u043fu043eu0442u0443u0436u043du0456u0441u0442u044c
-    val minHour: Int,                 // u0413u043eu0434u0438u043du0430 u0437 u043cu0456u043du0456u043cu0430u043bu044cu043du043eu044e u043fu043eu0442u0443u0436u043du0456u0441u0442u044e
-    val maxPower: Float,              // u041cu0430u043au0441u0438u043cu0430u043bu044cu043du0430 u043fu043eu0442u0443u0436u043du0456u0441u0442u044c
-    val maxHour: Int                  // u0413u043eu0434u0438u043du0430 u0437 u043cu0430u043au0441u0438u043cu0430u043bu044cu043du043eu044e u043fu043eu0442u0443u0436u043du0456u0441u0442u044e
+    val powerByHour: Map<Int, Float>,  // Power by hours
+    val minPower: Float,              // Minimum power
+    val minHour: Int,                 // Hour with minimum power
+    val maxPower: Float,              // Maximum power
+    val maxHour: Int                  // Hour with maximum power
 ) {
     /**
-     * u0424u043eu0440u043cu0443u0454 u0442u0435u043au0441u0442u043eu0432u0438u0439 u0437u0432u0456u0442 u043fu0440u043e u0440u0435u0437u0443u043bu044cu0442u0430u0442u0438 u0430u043du0430u043bu0456u0437u0443
+     * Generates a text report about analysis results
      */
     fun generateReport(): String {
-        return "u0410u043du0430u043bu0456u0437 u043fu043eu0442u0443u0436u043du043eu0441u0442u0456 u0437u0430 u0434u043eu0431u0443:\n" +
-               "u041fu0456u043a u043du0430u0432u0430u043du0442u0430u0436u0435u043du043du044f u0441u043fu043eu0441u0442u0435u0440u0456u0433u0430u0454u0442u044cu0441u044f u043e ${maxHour}:00 (${maxPower.toInt()} u041cu0412u0442),\n" +
-               "u043cu0456u043du0456u043cu0443u043c u2013 u043e ${minHour}:00 (${minPower.toInt()} u041cu0412u0442)."
+        return "Power analysis for the day:\n" +
+               "Peak load is observed at ${maxHour}:00 (${maxPower.toInt()} MW),\n" +
+               "minimum - at ${minHour}:00 (${minPower.toInt()} MW)."
     }
 }

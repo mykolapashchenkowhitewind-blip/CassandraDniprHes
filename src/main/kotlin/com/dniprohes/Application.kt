@@ -9,97 +9,97 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /**
- * Головний клас програми для моделювання системи 
- * моніторингу гідроелектростанцій Дніпровського каскаду
+ * Main class of the program for modeling monitoring system
+ * of Dnipro cascade hydroelectric power stations
  */
 fun main() {
-    println("Запуск програми моніторингу гідроелектростанцій Дніпровського каскаду")
+    println("Starting Dnipro cascade hydroelectric power stations monitoring program")
     
     try {
-        // Створюємо підключення до Cassandra
+        // Creating Cassandra connection
         val connection = CassandraConnection()
         val session = connection.getSession()
         
-        println("Успішно підключено до Cassandra")
+        println("Successfully connected to Cassandra")
         
-        // Ініціалізуємо схему бази даних
+        // Initializing database schema
         val schemaInitializer = SchemaInitializer()
         schemaInitializer.initializeSchema(session)
         
-        // Створюємо репозиторій, генератор даних та аналізатор
+        // Creating repository, data generator and analyzer
         val repository = HydropowerRepository(session)
         val dataGenerator = DataGenerator()
         val analyzer = DataAnalyzer(repository)
         
-        // Використовуємо поточну дату для генерації даних
+        // Using current date for data generation
         val today = LocalDate.now()
         val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
-        println("Генерація даних за ${today.format(dateFormatter)}...")
+        println("Generating data for ${today.format(dateFormatter)}...")
         
-        // Генеруємо оперативні дані
-        println("Генерація оперативних даних для 15 гідроагрегатів на 6 станціях...")
+        // Generating operational data
+        println("Generating operational data for 15 hydroaggregates at 6 stations...")
         val operationalData = dataGenerator.generateOperationalData(today)
         
-        println("Збереження ${operationalData.size} записів в базу даних...")
+        println("Saving ${operationalData.size} records to database...")
         operationalData.forEach { repository.saveAggregateOperational(it) }
-        println("Оперативні дані збережено.")
+        println("Operational data saved.")
         
-        // Генеруємо дані водосховищ
-        println("Генерація даних водосховищ...")
+        // Generating reservoir data
+        println("Generating reservoir data...")
         val reservoirData = dataGenerator.generateReservoirData(today)
         reservoirData.forEach { repository.saveReservoirData(it) }
-        println("Дані водосховищ збережено.")
+        println("Reservoir data saved.")
         
-        // Генеруємо щоденні звіти
-        println("Генерація щоденних звітів по станціях...")
+        // Generating daily reports
+        println("Generating daily station reports...")
         val dailyReports = dataGenerator.generateDailyStationReports(operationalData)
         dailyReports.forEach { repository.saveDailyStationReport(it) }
-        println("Щоденні звіти збережено.")
+        println("Daily reports saved.")
         
-        // Генеруємо архівні дані
-        println("Генерація архівних даних...")
+        // Generating archive data
+        println("Generating archive data...")
         val currentYear = today.year
         
-        // Варіант 1: За станцією
+        // Option 1: By station
         val archivesByStation = dataGenerator.generateArchiveByStation(currentYear)
         archivesByStation.forEach { repository.saveArchiveByStation(it) }
         
-        // Варіант 2: За сезоном
+        // Option 2: By season
         val archivesBySeason = dataGenerator.generateArchiveBySeason(currentYear)
         archivesBySeason.forEach { repository.saveArchiveBySeason(it) }
-        println("Архівні дані збережено.")
+        println("Archive data saved.")
         
-        // Виводимо загальну статистику
-        println("\nСтатистика:")
-        println("Загальна кількість згенерованих записів: ${operationalData.size}")
+        // Output general statistics
+        println("\nStatistics:")
+        println("Total number of generated records: ${operationalData.size}")
         
-        // Аналіз підваріанту В (Динамічний)
-        println("\n\n=============== Аналіз динаміки потужності (Підваріант В) ===============\n")
+        // Analysis of sub-variant B (Dynamic)
+        println("\n\n=============== Power Dynamics Analysis (Sub-variant B) ===============\n")
         
-        // Для прикладу вибираємо першу станцію та перший агрегат
-        val stationId = "ДніпроГЕС"
+        // For example, we choose the first station and the first aggregate
+        val stationId = "DniproHPS"
         val aggregateId = 1
         
-        println("Аналіз потужності гідроагрегату #$aggregateId на станції $stationId:")
+        println("Power analysis of hydroaggregate #$aggregateId at station $stationId:")
         val report = analyzer.generateDailyReport(stationId, today, aggregateId)
         println(report)
         
-        // Порівняння ефективності схем первинних ключів
-        println("\n=============== Порівняння схем первинних ключів ===============\n")
-        println("1. За станцією: оптимальна для запитів по конкретній станції за різні періоди")
-        println("2. За сезоном/роком: оптимальна для порівняльного аналізу різних станцій за певний період")
+        // Comparison of primary key schema efficiency
+        println("\n=============== Comparison of Primary Key Schemas ===============\n")
+        println("1. By station: optimal for queries about a specific station across different periods")
+        println("2. By season/year: optimal for comparative analysis of different stations for a certain period")
         
-        println("\nВисновок:\n")
-        println("Для аналітики по сезонності роботи ГЕС оптимальною є схема за сезоном/роком,")
-        println("оскільки вона дозволяє швидко аналізувати та порівнювати ефективність різних станцій за один і той самий період.")
-        println("Для оперативного моніторингу конкретної станції більш ефективною є схема з первинним ключем за станцією.")
+        println("\nConclusion:\n")
+        println("For HPS seasonal operation analytics, the schema by season/year is optimal,")
+        println("as it allows quick analysis and comparison of different stations' efficiency for the same period.")
+        println("For operational monitoring of a specific station, the schema with the station primary key is more effective.")
         
-        // Закриваємо підключення
+        // Closing connection
         connection.close()
-        println("\nПідключення закрито. Програма завершена.")
+        println("\nConnection closed. Program completed.")
         
     } catch (e: Exception) {
-        println("Помилка при виконанні програми: ${e.message}")
+        println("Error executing program: ${e.message}")
         e.printStackTrace()
     }
 }

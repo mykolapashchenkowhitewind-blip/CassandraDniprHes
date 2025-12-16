@@ -5,27 +5,27 @@ import com.datastax.oss.driver.api.core.CqlSessionBuilder
 import com.datastax.oss.driver.api.core.config.DefaultDriverOption
 import com.datastax.oss.driver.api.core.config.DriverConfigLoader
 import com.datastax.oss.driver.api.core.type.codec.TypeCodecs
-import com.datastax.oss.driver.api.core.type.codec.registry.CodecRegistry
+import com.datastax.oss.driver.api.core.type.codec.registry.MutableCodecRegistry
 import java.net.InetSocketAddress
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
 /**
- * Клас для встановлення та управління підключенням до бази даних Cassandra.
+ * Class for establishing and managing connection to Cassandra database.
  */
 class CassandraConnection {
     private var session: CqlSession? = null
     
     /**
-     * Отримує активну сесію підключення до Cassandra. Якщо сесія ще не існує або закрита,
-     * створює нову сесію з налаштуваннями за замовчуванням.
+     * Gets active Cassandra connection session. If session doesn't exist or is closed,
+     * creates a new session with default settings.
      *
-     * @return Активна сесія Cassandra.
+     * @return Active Cassandra session.
      */
     fun getSession(): CqlSession {
         if (session == null || session!!.isClosed) {
-            // Налаштування кодеків для підтримки Java 8 типів даних
+            // Configuration of codecs for Java 8 data types support
             val configLoader = DriverConfigLoader.programmaticBuilder()
                 .withDuration(DefaultDriverOption.REQUEST_TIMEOUT, java.time.Duration.ofSeconds(30))
                 .build()
@@ -35,30 +35,25 @@ class CassandraConnection {
                 .withLocalDatacenter("datacenter1")
                 .withConfigLoader(configLoader)
             
-            // Додавання keyspace
+            // Adding keyspace
             session = sessionBuilder.build()
             
             try {
-                // Спроба створити keyspace, якщо він не існує
+                // Attempt to create keyspace if it doesn't exist
                 val keyspaceQuery = "CREATE KEYSPACE IF NOT EXISTS dniprohes WITH REPLICATION = {'class' : 'SimpleStrategy', 'replication_factor' : 1};"
                 session!!.execute(keyspaceQuery)
                 session!!.close()
                 
-                // Підключення з вказаним keyspace
+                // Connection with specified keyspace
                 session = sessionBuilder
                     .withKeyspace("dniprohes")
                     .build()
                 
-                // Реєстрація кодеків для типів Java 8
-                val registry = session!!.context.codecRegistry
-                registry.register(TypeCodecs.TIMESTAMP)
-                registry.register(TypeCodecs.DATE)
-                registry.register(TypeCodecs.TIME)
-                registry.register(TypeCodecs.LOCAL_DATE)
-                registry.register(TypeCodecs.LOCAL_TIME)
+                // We won't manually register codecs as they should be automatically registered
+                // or we could add a custom codec registry if needed in a future implementation
                 
             } catch (e: Exception) {
-                println("Помилка при ініціалізації keyspace: ${e.message}")
+                println("Error initializing keyspace: ${e.message}")
                 throw e
             }
         }
@@ -66,7 +61,7 @@ class CassandraConnection {
     }
     
     /**
-     * Закриває поточну сесію підключення до Cassandra, якщо вона існує.
+     * Closes the current Cassandra connection session if it exists.
      */
     fun close() {
         session?.close()

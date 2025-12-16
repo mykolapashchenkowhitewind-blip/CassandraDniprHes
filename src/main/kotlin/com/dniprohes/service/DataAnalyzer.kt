@@ -6,21 +6,21 @@ import com.dniprohes.repository.HydropowerRepository
 import java.time.LocalDate
 
 /**
- * Клас для аналізу даних гідроелектростанцій
+ * Class for analyzing hydroelectric power station data
  */
 class DataAnalyzer(private val repository: HydropowerRepository) {
     
     /**
-     * Аналізує потужність гідроагрегату за годинами
-     * Згідно з підваріантом В (Динамічний)
+     * Analyzes hydroaggregate power by hours
+     * According to sub-variant B (Dynamic)
      * 
-     * @param stationId Ідентифікатор станції
-     * @param date Дата
-     * @param aggregateId Ідентифікатор агрегату
-     * @return Результат аналізу потужності
+     * @param stationId Station identifier
+     * @param date Date
+     * @param aggregateId Aggregate identifier
+     * @return Power analysis result
      */
     fun analyzePowerByHour(stationId: String, date: LocalDate, aggregateId: Int): PowerAnalysisResult {
-        // Отримуємо дані з репозиторію
+        // Get data from repository
         val data = repository.getAggregateDataForDayAndId(stationId, date, aggregateId)
             .sortedBy { it.timestamp }
         
@@ -28,11 +28,11 @@ class DataAnalyzer(private val repository: HydropowerRepository) {
             return PowerAnalysisResult(emptyMap(), 0f, 0, 0f, 0)
         }
         
-        // Групуємо дані по годинах і обчислюємо середню потужність
+        // Group data by hours and calculate average power
         val powerByHour = data.groupBy { it.timestamp.hour }
             .mapValues { (_, values) -> values.map { it.power }.average().toFloat() }
         
-        // Знаходимо мінімальне і максимальне значення
+        // Find minimum and maximum values
         val minPowerEntry = powerByHour.entries.minByOrNull { it.value } ?: mapOf(0 to 0f).entries.first()
         val maxPowerEntry = powerByHour.entries.maxByOrNull { it.value } ?: mapOf(0 to 0f).entries.first()
         
@@ -46,11 +46,11 @@ class DataAnalyzer(private val repository: HydropowerRepository) {
     }
     
     /**
-     * Знаходить середню потужність за день
+     * Finds average power for the day
      * 
-     * @param stationId Ідентифікатор станції
-     * @param date Дата
-     * @return Середня потужність
+     * @param stationId Station identifier
+     * @param date Date
+     * @return Average power
      */
     fun getAveragePowerForDay(stationId: String, date: LocalDate): Float {
         val data = repository.getAggregateDataForDay(stationId, date)
@@ -62,25 +62,25 @@ class DataAnalyzer(private val repository: HydropowerRepository) {
     }
     
     /**
-     * Знаходить загальне виробництво за день
+     * Finds total production for the day
      * 
-     * @param stationId Ідентифікатор станції
-     * @param date Дата
-     * @return Загальне виробництво
+     * @param stationId Station identifier
+     * @param date Date
+     * @return Total production
      */
     fun getTotalProductionForDay(stationId: String, date: LocalDate): Float {
         val data = repository.getAggregateDataForDay(stationId, date)
-        // Припускаємо, що дані за кожну годину, тому просто сумуємо всі значення
+        // Assuming data for each hour, just sum all values
         return data.sumOf { it.power.toDouble() }.toFloat()
     }
     
     /**
-     * Генерує текстовий звіт про результати аналізу
+     * Generates text report about analysis results
      * 
-     * @param stationId Ідентифікатор станції
-     * @param date Дата
-     * @param aggregateId Ідентифікатор агрегату
-     * @return Текстовий звіт
+     * @param stationId Station identifier
+     * @param date Date
+     * @param aggregateId Aggregate identifier
+     * @return Text report
      */
     fun generateDailyReport(stationId: String, date: LocalDate, aggregateId: Int): String {
         val analysisResult = analyzePowerByHour(stationId, date, aggregateId)
@@ -88,14 +88,14 @@ class DataAnalyzer(private val repository: HydropowerRepository) {
         val totalProduction = getTotalProductionForDay(stationId, date)
         
         val sb = StringBuilder()
-        sb.appendLine("Щоденний звіт по станції: $stationId, дата: $date")
-        sb.appendLine("Агрегат #$aggregateId")
+        sb.appendLine("Daily report for station: $stationId, date: $date")
+        sb.appendLine("Aggregate #$aggregateId")
         sb.appendLine("----------------------------------")
-        sb.appendLine("Загальне виробництво: ${totalProduction.toInt()} МВт*г")
-        sb.appendLine("Середня потужність: ${averagePower.toInt()} МВт")
+        sb.appendLine("Total production: ${totalProduction.toInt()} MWh")
+        sb.appendLine("Average power: ${averagePower.toInt()} MW")
         sb.appendLine("")
-        sb.appendLine("Аналіз потужності за годинами:")
-        sb.appendLine("Година\tПотужність (МВт)")
+        sb.appendLine("Power analysis by hour:")
+        sb.appendLine("Hour\tPower (MW)")
         sb.appendLine("----------------------------------")
         
         for (hour in 0..23) {
